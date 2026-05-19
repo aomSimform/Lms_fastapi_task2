@@ -1,5 +1,9 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from .dependencies import get_db
+from .schema.user import UserCreate
+from .routes.user import user
+from sqlalchemy.orm import Session
+from typing import Annotated
 app = FastAPI()
 
 @app.get("/")
@@ -8,6 +12,4 @@ async def home():
 
 
 
-@app.get("/register")
-async def Register():
-    pass
+app.include_router(user)
