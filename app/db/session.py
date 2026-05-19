@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.orm import declarative_base
 
-DATABASE_URL = "postgresql+asyncpg://postgres:aomkapadia@localhost:5432/student"
+DATABASE_URL = "postgresql+asyncpg://postgres:aomkapadia@localhost:5432/user"
 
 engine = create_async_engine(
     DATABASE_URL,

@@ -32,9 +32,22 @@ class UserCreate(UserBase):
 class UserResponse(UserBase):
     id:int
     role: str
-    
     model_config = ConfigDict(from_attributes=True)
-    
-    
 
 
+
+class TokenResponse(BaseModel):
+    access_token: str 
+    token_type: str 
+    
+    
+class loginUser(BaseModel):
+    username:str 
+    password: str 
+    
+    @field_validator('username','password')
+    @classmethod
+    def validate_strip(cls,value,info: ValidationInfo):
+        if any(char.strip()=="" for char in value):
+            raise ValueError(f"{info.field_name} cannot be an empty string")
+        return value
