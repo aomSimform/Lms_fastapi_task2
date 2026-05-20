@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends
-from ..schema.user import getUserProfile, getAdminProfile
+from ..schema.user import getUserProfile, getAdminProfile, getfullprofile
 from ..db.session import SessionLocal
 from sqlalchemy.orm import Session, query
 from typing import Annotated
 from ..crud.user import get_profile
-from ..dependencies import get_user, get_db, get_dynamic_profile, getProfileFull
+from ..dependencies import get_user, get_db, get_dynamic_profile, getProfileFull, getProfile, get_admin_user
 from ..models.user import User, Profile
 from sqlalchemy import update
 
@@ -13,7 +13,7 @@ profile = APIRouter(prefix = "/profile",tags=["Profile"])
 
 
 @profile.get("/me/", response_model=getUserProfile|getAdminProfile)
-async def getProfile(user: Annotated[User, Depends(get_user)],db:Annotated[Session,Depends(get_db)]):
+async def getProfil(user: Annotated[User, Depends(get_user)],db:Annotated[Session,Depends(get_db)]):
     profile = await get_profile(user.id,db)
     if profile.role=="user":
         return getUserProfile.model_validate(profile)
@@ -45,12 +45,25 @@ async def updateProfile(
 
 
 @profile.get("/me/{user_id}/")
-async def getProfileUser(profile:Annotated[getAdminProfile,Depends(getProfileFull)]):
+async def getProfileUser(profile:Annotated[getAdminProfile,Depends(getProfileFull)], user:Annotated[User, Depends(get_admin_user)]):
     return profile  
 
 
-@profile.patch("/me/{user_id}/")
-async def getProfileUser(profile:Annotated[getAdminProfile,Depends(getProfileFull)]):
-    return profile  
+@profile.patch("/me/{user_id}/", response_model=getfullprofile)
+async def getProfileUser(profile:Annotated[getAdminProfile,Depends(getProfile)], user_id:int, db:Annotated[Session, Depends(get_db)],user:Annotated[User, Depends(get_admin_user)]):
+    profile_dict = profile[1].model_dump()
+    print(profile_dict)
+    stmt = (
+        update(Profile)
+        .where(Profile.user_id == user_id)
+        .values(**profile_dict)
+    )
+    print(profile[0])
+    await db.execute(stmt)
+    await db.commit()
+    print('profile:-',profile[0])
+    return profile[0]
+    
+    
 
 
