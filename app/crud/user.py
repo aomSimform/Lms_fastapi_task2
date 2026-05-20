@@ -1,7 +1,8 @@
 from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
-from ..models.user import User
+from ..models.user import User, Profile
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 async def registerUser(data, db):
     try:
@@ -10,9 +11,10 @@ async def registerUser(data, db):
         new_user = User(**user_data)
 
         db.add(new_user)
-        await db.commit()
+        await db.flush()
         await db.refresh(new_user)
-
+        await create_profile(new_user.id,db)
+        await db.commit()
         return new_user
 
     except IntegrityError:
@@ -31,3 +33,21 @@ async def get_user_by_username(username,db):
     user = result.scalar_one_or_none()
     return user
     
+
+async def create_profile(id,db):
+    profile = Profile(user_id=id)
+    db.add(profile)
+    return profile
+
+
+
+async def get_profile(user_id,db):
+    result = await db.execute(
+    select(Profile)
+    .options(selectinload(Profile.user))
+    .where(Profile.user_id == user_id)
+)
+
+    profile = result.scalar_one()
+    print("profile:- ",profile)
+    return profile
