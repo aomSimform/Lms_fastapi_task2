@@ -6,6 +6,7 @@ import jwt
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from .crud.user import get_user_by_username, get_profile
+from .crud.task import get_task_id
 from .models.user import User
 from fastapi import HTTPException, status, Request
 from .schema.user import getUserProfile, getAdminProfile, getfullprofile
@@ -22,7 +23,11 @@ async def get_db():
     async with SessionLocal() as db:
         yield db
 
-
+async def check_task_exist(task_id:int, db: Annotated[Session, Depends(get_db)]):
+    task = await get_task_id(task_id,db)
+    if not task:
+        raise HTTPException(status_code=400, detail = "task does not exists")
+    return True
 async def get_current_user(token: Annotated[str,Depends(oauth2_scheme)], db:Annotated[Session,Depends(get_db)] ):
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -67,9 +72,13 @@ async def get_dynamic_profile(data:getUserProfile|getAdminProfile, user:Annotate
     
     
 async def getProfileFull(user_id:int,db:Annotated[Session,Depends(get_db)]):
+    print("hello I am here ")
     profile = await get_profile(user_id,db)
     # for column in profile.__table__.columns:
     #     print(column.name, getattr(profile, column.name))
+    print('hello')
+    if not profile:
+        raise HTTPException(status_code=400,detail="profile dont find")
     full_profile = getfullprofile.model_validate(profile)
     print(full_profile)
     print(user_id)

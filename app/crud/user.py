@@ -42,12 +42,15 @@ async def create_profile(id,db):
 
 
 async def get_profile(user_id,db):
-    result = await db.execute(
-    select(Profile)
-    .options(selectinload(Profile.user))
-    .where(Profile.user_id == user_id)
-)
-
-    profile = result.scalar_one()
-    print("profile:- ",profile)
+    try:
+        result = await db.execute(
+        select(Profile)
+        .options(selectinload(Profile.user))
+        .where(Profile.user_id == user_id)
+        )
+        print("hello result ")
+        profile = result.scalar_one()
+        print("profile:- ",profile)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail='profile does not exist ')
     return profile

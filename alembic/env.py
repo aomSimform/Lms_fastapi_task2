@@ -13,7 +13,7 @@ config = context.config
 
 config.set_main_option(
     "sqlalchemy.url",
-    "postgresql+psycopg://postgres:aomkapadia@localhost:5432/user"
+    "postgresql+psycopg://postgres:newpassword@localhost:5432/user"
 )
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.

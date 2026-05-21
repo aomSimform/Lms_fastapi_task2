@@ -11,6 +11,7 @@ class User(Base):
     password = Column(String(100), nullable=False)
     is_active = Column(Boolean, default=True)
     profile = relationship("Profile", back_populates="user", uselist=False)
+    task = relationship("Task",back_populates="created_by",uselist=True)
 
 class Profile(Base):
     __tablename__="Profile"
