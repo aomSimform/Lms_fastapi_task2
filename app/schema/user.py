@@ -5,6 +5,11 @@ class UserBase(BaseModel):
     first_name: Annotated[str, Field(min_length=2, max_length=50)]
     last_name: Annotated[str, Field(min_length=2, max_length=50)]
     username: Annotated[str, Field(min_length=6, max_length=20)]
+    
+    model_config = ConfigDict(from_attributes=True)
+    
+    
+
 
 class UserCreate(UserBase):
     password: Annotated[str, Field(min_length=6)]
@@ -31,7 +36,6 @@ class UserCreate(UserBase):
     
 class UserResponse(UserBase):
     id:int
-    role: str
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -51,3 +55,28 @@ class loginUser(BaseModel):
         if any(char.strip()=="" for char in value):
             raise ValueError(f"{info.field_name} cannot be an empty string")
         return value
+
+
+
+class getUserProfile(BaseModel):
+    bio: str|None
+    address: str|None
+    phone:int|None
+    
+    model_config = ConfigDict(from_attributes=True)
+    
+    
+
+
+class getAdminProfile(getUserProfile):
+    role: str | None = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class getfullprofile(getAdminProfile):
+    user: UserBase
+
+    model_config = ConfigDict(from_attributes=True)
+    
+    
